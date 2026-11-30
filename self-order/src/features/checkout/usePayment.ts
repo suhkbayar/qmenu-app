@@ -463,15 +463,22 @@ export const usePayment = (orderId: string, preview?: IOrder | null, onSent?: ()
     coupons,
     selectedCoupons,
     appliedCoupons,
-    /** A coupon checked by its code: added to the list and chosen */
+    /** A coupon checked by its code: added to the list and chosen (in place of the one chosen before) */
     addCoupon: (coupon: IUpointCoupon) => {
       setCoupons((list) => [...list.filter((c) => c.code !== coupon.code), coupon]);
-      setSelectedCoupons((codes) => (codes.includes(coupon.code) ? codes : [...codes, coupon.code]));
+      setSelectedCoupons((codes) => [...codes.filter((c) => appliedCoupons.includes(c)), coupon.code]);
     },
-    /** Use a coupon, or not; one already used on the order stays */
+    /**
+     * Use a coupon, or not. One coupon per payment (U-Point's design): choosing another replaces it.
+     * One already used on the order stays.
+     */
     toggleCoupon: (code: string) => {
       if (appliedCoupons.includes(code)) return;
-      setSelectedCoupons((codes) => (codes.includes(code) ? codes.filter((c) => c !== code) : [...codes, code]));
+      setSelectedCoupons((codes) =>
+        codes.includes(code)
+          ? codes.filter((c) => c !== code)
+          : [...codes.filter((c) => appliedCoupons.includes(c)), code],
+      );
     },
     discounts,
   };

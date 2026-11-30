@@ -156,7 +156,7 @@
     "upointNotScanned": "The QR hasn't been scanned yet. Scan it with the U-Point app and tap again.",
     "upointNewQr": "New QR",
     "upointQrExpired": "This QR code has expired. Get a new one.",
-    "upointPhoneOnlyCollect": "Signed in by phone number, you can only collect points. To spend points or coupons, sign in by QR or card number.",
+    "upointPhoneOnlyCollect": "With a phone number you can only collect points. To spend points or use coupons, choose QR or card number.",
     "upointCardNumber": "Card number",
     "upointCardPlaceholder": "16-digit number",
     "upointPhoneNumber": "Phone number",
