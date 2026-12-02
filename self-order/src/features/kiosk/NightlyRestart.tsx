@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import * as Updates from 'expo-updates';
-import { checkConnection } from '@/src/lib/network';
+import { Kiosk } from '@/modules/kiosk';
 import { useActivity } from './activity';
 import { restartApp } from './restartApp';
 import { useGuestBusy } from './useGuestBusy';
@@ -13,6 +13,8 @@ const IDLE_MS = 10 * 60 * 1000;
 // Longer than the window, so the app that starts after a restart doesn't restart again that night
 const MIN_UPTIME_MS = 3 * 60 * 60 * 1000;
 const CHECK_EVERY_MS = 5 * 60 * 1000;
+const ABANDONED_MS = 30 * 60 * 1000;
+const MAX_UPTIME_MS = 26 * 60 * 60 * 1000;
 
 /**
  * Restarts the app once a night while the tablet is idle, so a tablet left on for weeks starts each
@@ -28,13 +30,15 @@ export const NightlyRestart = () => {
     const startedAt = Date.now();
     const id = setInterval(() => {
       const hour = new Date().getHours();
-      if (hour < FROM_HOUR || hour >= UNTIL_HOUR) return;
-      if (Date.now() - startedAt < MIN_UPTIME_MS) return;
-      if (busy.current || Date.now() - useActivity.getState().lastTouch < IDLE_MS) return;
-      // Restarted offline, the app couldn't load the menu until the internet came back
-      checkConnection().then((online) => {
-        if (online) restartApp().catch(() => {});
-      });
+      const uptime = Date.now() - startedAt;
+      const untouched = Date.now() - useActivity.getState().lastTouch;
+      if (untouched < IDLE_MS) return;
+      const night = hour >= FROM_HOUR && hour < UNTIL_HOUR;
+      if (night && uptime >= MIN_UPTIME_MS && (!busy.current || untouched >= ABANDONED_MS)) {
+        (Kiosk.canReboot() ? Kiosk.reboot() : restartApp()).catch(() => restartApp().catch(() => {}));
+      } else if (uptime >= MAX_UPTIME_MS && !busy.current) {
+        restartApp().catch(() => {});
+      }
     }, CHECK_EVERY_MS);
     return () => clearInterval(id);
   }, []);

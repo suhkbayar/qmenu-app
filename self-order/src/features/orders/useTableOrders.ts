@@ -122,6 +122,7 @@ export const useOrderUpdates = () => {
     let retry: ReturnType<typeof setTimeout> | undefined;
     let failures = 0;
     let stopped = false;
+    let dropped = false;
 
     // A burst of changes (accepted, printed, paid) refetches once
     const refresh = () => {
@@ -132,6 +133,7 @@ export const useOrderUpdates = () => {
     };
 
     const connect = () => {
+      dropped = false;
       subscription?.unsubscribe();
       subscription = apollo.subscribe({ query: ON_UPDATED_ORDER, variables: { customer: customerId } }).subscribe({
         next: () => {
@@ -140,6 +142,7 @@ export const useOrderUpdates = () => {
         },
         error: () => {
           if (stopped) return;
+          dropped = true;
           clearTimeout(retry);
           retry = setTimeout(connect, Math.min(RECONNECT_BASE_MS * 2 ** failures++, RECONNECT_MAX_MS));
         },
@@ -150,9 +153,11 @@ export const useOrderUpdates = () => {
     // Back online: reconnect now rather than at the next retry, and catch up on what was missed
     const unsubscribeNetwork = subscribeNetwork((offline) => {
       if (offline) return;
-      clearTimeout(retry);
-      failures = 0;
-      connect();
+      if (dropped) {
+        clearTimeout(retry);
+        failures = 0;
+        connect();
+      }
       refresh();
     });
 

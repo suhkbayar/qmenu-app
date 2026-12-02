@@ -1,0 +1,41 @@
+diff --git a/node_modules/aws-appsync-subscription-link/lib/realtime-subscription-handshake-link.js b/node_modules/aws-appsync-subscription-link/lib/realtime-subscription-handshake-link.js
+index 612efd0..044662c 100644
+--- a/node_modules/aws-appsync-subscription-link/lib/realtime-subscription-handshake-link.js
++++ b/node_modules/aws-appsync-subscription-link/lib/realtime-subscription-handshake-link.js
+@@ -339,6 +339,9 @@ var AppSyncRealTimeSubscriptionHandshakeLink = /** @class */ (function (_super)
+                         }
+                         return [2 /*return*/];
+                     case 5:
++                        if (!this.subscriptionObserverMap.has(subscriptionId)) {
++                            return [2 /*return*/];
++                        }
+                         _e = this.subscriptionObserverMap.get(subscriptionId) || {}, subscriptionFailedCallback = _e.subscriptionFailedCallback, subscriptionReadyCallback = _e.subscriptionReadyCallback;
+                         // This must be done before sending the message in order to be listening immediately
+                         this.subscriptionObserverMap.set(subscriptionId, {
+@@ -583,6 +586,12 @@ var AppSyncRealTimeSubscriptionHandshakeLink = /** @class */ (function (_super)
+                 switch (_b.label) {
+                     case 0:
+                         logger("Initializing handshake " + awsRealTimeUrl);
++                        if (this.awsRealTimeSocket) {
++                            var staleSocket = this.awsRealTimeSocket;
++                            staleSocket.onopen = staleSocket.onmessage = staleSocket.onerror = staleSocket.onclose = null;
++                            staleSocket.close();
++                            this.awsRealTimeSocket = null;
++                        }
+                         _b.label = 1;
+                     case 1:
+                         _b.trys.push([1, 4, , 5]);
+@@ -760,8 +769,12 @@ var AppSyncRealTimeSubscriptionHandshakeLink = /** @class */ (function (_super)
+             }
+         });
+         this.subscriptionObserverMap.clear();
++        clearTimeout(this.keepAliveTimeoutId);
+         if (this.awsRealTimeSocket) {
+-            this.awsRealTimeSocket.close();
++            var socket = this.awsRealTimeSocket;
++            socket.onopen = socket.onmessage = socket.onerror = socket.onclose = null;
++            socket.close();
++            this.awsRealTimeSocket = null;
+         }
+         this.socketStatus = types_1.SOCKET_STATUS.CLOSED;
+     };

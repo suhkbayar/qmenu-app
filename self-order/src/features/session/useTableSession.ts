@@ -241,10 +241,12 @@ export const useTableSession = (pid?: string) => {
     let retry: ReturnType<typeof setTimeout> | undefined;
     let failures = 0;
     let stopped = false;
+    let dropped = false;
     // Since when the tablet has been offline, to tell a real outage from a blip
     let offlineSince: number | null = isOffline() ? Date.now() : null;
 
     const connect = () => {
+      dropped = false;
       subscription?.unsubscribe();
       subscription = apollo.subscribe({ query: ON_UPDATED_MENU, variables: { branch: branchId } }).subscribe({
         next: (result) => {
@@ -255,6 +257,7 @@ export const useTableSession = (pid?: string) => {
         // menu every 30 s. The reload comes when the network is back.
         error: () => {
           if (stopped) return;
+          dropped = true;
           clearTimeout(retry);
           retry = setTimeout(connect, Math.min(RECONNECT_BASE_MS * 2 ** failures++, RECONNECT_MAX_MS));
         },
@@ -269,9 +272,11 @@ export const useTableSession = (pid?: string) => {
       }
       const downFor = offlineSince === null ? 0 : Date.now() - offlineSince;
       offlineSince = null;
-      clearTimeout(retry);
-      failures = 0;
-      connect();
+      if (dropped) {
+        clearTimeout(retry);
+        failures = 0;
+        connect();
+      }
       // Down long enough to have missed menu edits: a reload, once the tablet is left alone. Not for a
       // blip (one slow request on busy Wi-Fi counts as offline), which reloaded the menu over and over.
       if (downFor >= MISSED_EDITS_MS) requestReload();
