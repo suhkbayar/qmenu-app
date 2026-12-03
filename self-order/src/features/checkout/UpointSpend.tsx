@@ -348,7 +348,7 @@ const CouponDialog = ({ payment, onClose }: { payment: Payment; onClose: () => v
   const apollo = useApolloClient();
   const [foreground, accentForeground] = useThemeColor(['foreground', 'accent-foreground']);
   const ownPhone = payment.upoint?.account.phone ?? '';
-  const [phone, setPhone] = useState(PHONE.test(ownPhone) ? ownPhone : '');
+  const [phone, setPhone] = useState('');
   const [code, setCode] = useState('');
   const [field, setField] = useState<'phone' | 'code'>('code');
   const [error, setError] = useState<string | null>(null);
@@ -366,7 +366,8 @@ const CouponDialog = ({ payment, onClose }: { payment: Payment; onClose: () => v
 
   const check = async () => {
     if (!code || checking || !payment.upoint) return;
-    if (!PHONE.test(phone)) {
+    const owner = phone || ownPhone;
+    if (!PHONE.test(owner)) {
       setField('phone');
       return setError(t('mainPage.couponPhoneInvalid'));
     }
@@ -375,11 +376,11 @@ const CouponDialog = ({ payment, onClose }: { payment: Payment; onClose: () => v
     try {
       const { data } = await apollo.query<{ checkUpointCoupon: IUpointCoupon }>({
         query: CHECK_UPOINT_COUPON,
-        variables: { input: { order: payment.orderId, code, phone } },
+        variables: { input: { order: payment.orderId, code, phone: owner } },
         fetchPolicy: 'no-cache',
       });
       if (!data?.checkUpointCoupon) throw new Error(t('mainPage.couponInvalid'));
-      payment.addCoupon({ ...data.checkUpointCoupon, phone });
+      payment.addCoupon({ ...data.checkUpointCoupon, phone: owner });
       onClose();
     } catch (err) {
       // The server's answer means the code is no good; anything else is the connection
