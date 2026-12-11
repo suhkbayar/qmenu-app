@@ -7,6 +7,7 @@ const ACCOUNT_COUPONS = `
     amount
     name
     expireDate
+    usable
   }
 `;
 

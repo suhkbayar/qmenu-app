@@ -16,6 +16,7 @@ export interface IUpointCoupon {
   /** The product it's for, when it's for one product; none for an amount voucher */
   name?: string | null;
   expireDate?: string | null;
+  usable?: boolean | null;
   /** The owner's phone it's used with: the signed-in guest's, or a friend's typed with the code */
   phone?: string;
 }

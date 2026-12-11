@@ -45,6 +45,7 @@ export const UpointSpend = ({
   const [accentForeground, muted] = useThemeColor(['accent-foreground', 'muted']);
   const [chosen, setChosen] = useState<{ method: PaymentMethod; paymentId: string } | null>(null);
   const [couponOpen, setCouponOpen] = useState(false);
+  const [couponError, setCouponError] = useState<string | null>(null);
 
   const { upoint, discounts } = payment;
   if (!upoint) return null;
@@ -123,7 +124,12 @@ export const UpointSpend = ({
                           selected={selected}
                           applied={payment.appliedCoupons.includes(coupon.code)}
                           locked={payment.appliedCoupons.includes(coupon.code) || payment.paying}
-                          onToggle={() => payment.toggleCoupon(coupon.code)}
+                          unusable={coupon.usable === false}
+                          onToggle={() => {
+                            if (coupon.usable === false) return setCouponError(t('mainPage.couponUnusable'));
+                            setCouponError(null);
+                            payment.toggleCoupon(coupon.code);
+                          }}
                         />
                       );
                     })
@@ -133,6 +139,7 @@ export const UpointSpend = ({
                     </Text>
                   )}
                 </ScrollView>
+                {!!couponError && <Note tone="danger" message={couponError} />}
               </>
             )}
           </View>
@@ -261,12 +268,14 @@ const CouponRow = ({
   selected,
   applied,
   locked,
+  unusable,
   onToggle,
 }: {
   coupon: IUpointCoupon;
   selected: boolean;
   applied: boolean;
   locked: boolean;
+  unusable: boolean;
   onToggle: () => void;
 }) => {
   const { t } = useTranslation('language');
@@ -283,16 +292,22 @@ const CouponRow = ({
   return (
     <View
       className="flex-row items-center gap-3 rounded-2xl border-2 p-3"
-      style={{ borderColor: selected ? accent : border, backgroundColor: selected ? tint : undefined }}
+      style={{
+        borderColor: selected ? accent : border,
+        backgroundColor: selected ? tint : undefined,
+        opacity: unusable ? 0.6 : 1,
+      }}
     >
-      <View
-        className="h-11 min-w-18 items-center justify-center rounded-xl px-2"
-        style={{ backgroundColor: selected ? accent : secondary }}
-      >
-        <Text className="text-sm font-bold" style={{ color: selected ? accentForeground : foreground }} numberOfLines={1}>
-          {formatMoney(coupon.amount)}
-        </Text>
-      </View>
+      {Number(coupon.amount) > 0 && (
+        <View
+          className="h-11 min-w-18 items-center justify-center rounded-xl px-2"
+          style={{ backgroundColor: selected ? accent : secondary }}
+        >
+          <Text className="text-sm font-bold" style={{ color: selected ? accentForeground : foreground }} numberOfLines={1}>
+            {formatMoney(coupon.amount)}
+          </Text>
+        </View>
+      )}
       <View className="min-w-0 flex-1">
         <Text className="font-bold" style={{ color: foreground }} numberOfLines={1}>
           {coupon.name || t('mainPage.couponDiscount', { amount: formatMoney(coupon.amount) })}

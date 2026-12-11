@@ -176,6 +176,7 @@
     "couponUse": "Ашиглах",
     "couponUsed": "Ашигласан",
     "couponChosen": "Ашиглагдана",
+    "couponUnusable": "Уг купоныг ашиглах боломжгүй байна",
     "coupon": "Купон",
     "couponCode": "Купон код",
     "enterCouponTitle": "Купон код оруулах",

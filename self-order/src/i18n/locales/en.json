@@ -176,6 +176,7 @@
     "couponUse": "Use",
     "couponUsed": "Applied",
     "couponChosen": "Will be used",
+    "couponUnusable": "This coupon can't be used",
     "coupon": "Coupon",
     "couponCode": "Coupon code",
     "enterCouponTitle": "Enter a coupon code",
