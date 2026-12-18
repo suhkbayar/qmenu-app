@@ -20,4 +20,7 @@ export interface IBranch {
   instagram: string;
   services: string[];
   languages: string[];
+  vatIncludedPrice?: boolean;
+  vatState?: boolean;
+  vatActive?: boolean;
 }

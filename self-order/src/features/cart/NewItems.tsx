@@ -74,6 +74,10 @@ export const SendBar = () => {
   const accentForeground = useThemeColor('accent-foreground');
   const totals = useCartTotals();
   const order = usePlaceOrder();
+  const vatExcluded = useSessionStore((s) => {
+    const branch = s.participant?.branch;
+    return branch?.vatIncludedPrice === false && !!branch.vatState && !!branch.vatActive;
+  });
 
   return (
     <View className="gap-3.5 border-t border-border px-6.5 pb-6.5 pt-4.5">
@@ -110,6 +114,9 @@ export const SendBar = () => {
           </>
         )}
       </Button>
+      {vatExcluded && (
+        <Text className="self-stretch text-center text-sm text-muted">{t('mainPage.vatNotIncluded')}</Text>
+      )}
     </View>
   );
 };

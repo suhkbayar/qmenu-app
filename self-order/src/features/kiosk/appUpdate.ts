@@ -4,11 +4,14 @@ import { create } from 'zustand';
 import { Kiosk } from '@/modules/kiosk';
 import { useSessionStore } from '@/src/features/session/sessionStore';
 
+export const installFile = (name: string) =>
+  `https://qmenu-installs.s3.ap-east-1.amazonaws.com/${name}${process.env.EXPO_PUBLIC_INSTALL_SUFFIX ?? ''}`;
+const INSTALL_FILE = installFile('qmenu-self-order');
 // The same APK the provisioning QR code installs; replace it on S3 for a new build
-const APK_URL = 'https://qmenu-installs.s3.ap-east-1.amazonaws.com/qmenu-self-order.apk';
+const APK_URL = `${INSTALL_FILE}.apk`;
 // Tells tablets which build the APK above is; raising versionCode is what makes them update.
 // Upload the APK first, then this file.
-const RELEASE_URL = 'https://qmenu-installs.s3.ap-east-1.amazonaws.com/qmenu-self-order.json';
+const RELEASE_URL = `${INSTALL_FILE}.json`;
 
 export const APP_PACKAGE = Constants.expoConfig?.android?.package ?? '';
 

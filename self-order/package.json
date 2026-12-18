@@ -13,9 +13,11 @@
     "build:android:dev": "eas build --platform android --profile development",
     "build:android:preview": "eas build --platform android --profile preview",
     "build:kiosk": "eas build --platform android --profile kiosk",
-    "update:prod": "eas update --branch production --environment production",
-    "update:preview": "eas update --branch preview --environment preview",
-    "update:kiosk": "eas update --branch kiosk --environment production",
+    "update:prod": "eas update --branch production --environment production --clear-cache",
+    "update:preview": "eas update --branch preview --environment preview --clear-cache",
+    "update:kiosk": "eas update --branch kiosk --environment production --clear-cache",
+    "build:testing": "eas build --platform android --profile testing",
+    "update:testing": "EXPO_PUBLIC_API_URL=https://t3s2m53kbndyfj7o6roqlwssvq.appsync-api.ap-east-1.amazonaws.com/graphql EXPO_PUBLIC_INSTALL_SUFFIX=-test eas update --branch testing --environment production --clear-cache",
     "postinstall": "patch-package"
   },
   "jest": {

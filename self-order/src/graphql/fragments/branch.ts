@@ -45,6 +45,9 @@ export const BRANCH_FIELDS = gql`
       ...TimeTableFields
     }
     languages
+    vatIncludedPrice
+    vatState
+    vatActive
   }
   ${TIMETABLE_FIELDS}
 `;

@@ -191,6 +191,8 @@ const AmountCard = ({ order }: { order: IOrder }) => {
   const { t } = useTranslation('language');
   const foreground = useThemeColor('foreground');
   const [details, setDetails] = useState(false);
+  const vatOnTop =
+    useSessionStore((s) => s.participant?.branch.vatIncludedPrice === false) && order.vatAmount > 0;
   // All the order's charges together, on one line
   const charges = (order.charges ?? [])
     .filter((charge) => charge.state === ACTIVE_CHARGE)
@@ -234,10 +236,12 @@ const AmountCard = ({ order }: { order: IOrder }) => {
         </View>
       )}
       {/* Charges and city tax are part of the total, each on its own line */}
-      {(charges > 0 || order.cityTax > 0) && (
+      {(charges > 0 || order.cityTax > 0 || vatOnTop) && (
         <View className="gap-1.5 border-t border-border pt-3">
           {charges > 0 && <SummaryRow label={t('mainPage.charge')} amount={charges} />}
           {order.cityTax > 0 && <SummaryRow label={t('mainPage.cityTax')} amount={order.cityTax} />}
+          {vatOnTop && <SummaryRow label={t('mainPage.vat')} amount={order.vatAmount} />}
+          {vatOnTop && <Text className="text-sm text-muted">{t('mainPage.vatNotIncluded')}</Text>}
         </View>
       )}
       {/* Paid with U-Point: the whole total, then each part paid */}

@@ -88,13 +88,19 @@ export const OrderedList = ({
 export const BillBar = () => {
   const { t } = useTranslation('language');
   const { due, toPay } = useTableOrders();
+  const vatOnTop = useSessionStore((s) => s.participant?.branch.vatIncludedPrice === false);
   if (!(due > 0 && toPay)) return null;
 
   return (
     <View className="gap-4 border-t border-border px-6.5 pb-6.5 pt-4.5">
-      <View className="flex-row items-baseline justify-between">
-        <Text className="text-muted">{t('mainPage.AmountPaid')}</Text>
-        <Text className="text-3xl font-bold tracking-tight">{formatMoney(due)}</Text>
+      <View className="gap-1">
+        <View className="flex-row items-baseline justify-between">
+          <Text className="text-muted">{t('mainPage.AmountPaid')}</Text>
+          <Text className="text-3xl font-bold tracking-tight">{formatMoney(due)}</Text>
+        </View>
+        {vatOnTop && toPay.vatAmount > 0 && (
+          <Text className="text-sm text-muted">{t('mainPage.vatNotIncluded')}</Text>
+        )}
       </View>
       {/* Several unpaid orders are paid one at a time, oldest first */}
       <BillButtons order={toPay} />

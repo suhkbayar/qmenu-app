@@ -1,4 +1,4 @@
-export const API_URL = 'https://graph.qmenu.mn/graphql';
+export const API_URL = process.env.EXPO_PUBLIC_API_URL || 'https://graph.qmenu.mn/graphql';
 
 export const PAYMENT_TYPE = {
   QPay: 'QPay',

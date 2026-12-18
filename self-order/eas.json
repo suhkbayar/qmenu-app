@@ -31,6 +31,14 @@
         "buildType": "apk",
         "gradleCommand": ":app:assembleRelease -PreactNativeArchitectures=armeabi-v7a,arm64-v8a -Pexpo.useLegacyPackaging=true"
       }
+    },
+    "testing": {
+      "extends": "kiosk",
+      "channel": "testing",
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://t3s2m53kbndyfj7o6roqlwssvq.appsync-api.ap-east-1.amazonaws.com/graphql",
+        "EXPO_PUBLIC_INSTALL_SUFFIX": "-test"
+      }
     }
   },
   "submit": {

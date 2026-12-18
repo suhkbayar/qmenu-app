@@ -33,6 +33,7 @@ export const TopBar = memo(({ showQuiz, onOpenService, onOpenSettings }: Props) 
   const tableName = useSessionStore((s) => s.participant?.table?.name);
   const giftEnabled = useSessionStore((s) => s.config?.giftOrder === true);
   const sitEnabled = useSessionStore((s) => s.config?.sitTogether === true);
+  const waiterEnabled = useSessionStore((s) => s.participant?.waiter !== false);
 
   return (
     <View className="h-20 flex-row items-center gap-3 border-b border-border bg-surface px-6">
@@ -59,12 +60,14 @@ export const TopBar = memo(({ showQuiz, onOpenService, onOpenSettings }: Props) 
       {showQuiz && <QuizHeaderButton />}
       {giftEnabled && <GiftButton />}
       {sitEnabled && <SitTogetherButton />}
-      <ActionButton
-        tone="primary"
-        label={t('mainPage.service')}
-        icon={<Bell size={20} color={accentForeground} strokeWidth={2.2} />}
-        onPress={onOpenService}
-      />
+      {waiterEnabled && (
+        <ActionButton
+          tone="primary"
+          label={t('mainPage.service')}
+          icon={<Bell size={20} color={accentForeground} strokeWidth={2.2} />}
+          onPress={onOpenService}
+        />
+      )}
       {/* The flag says the language can be changed here, for a guest who doesn't read Mongolian */}
       <ActionButton
         iconOnly
