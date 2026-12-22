@@ -1,5 +1,12 @@
 import { requireOptionalNativeModule } from 'expo';
 
+export type TabletIdentity = {
+  wifiMac?: string | null;
+  androidId?: string | null;
+  model?: string | null;
+  os?: string | null;
+};
+
 type KioskNative = {
   isDeviceOwner(): boolean;
   startKioskMode(): Promise<void>;
@@ -12,6 +19,7 @@ type KioskNative = {
   reboot?(): Promise<void>;
   lastCrash?(): { at: number; message: string } | null;
   recordCrash?(message: string): void;
+  tabletIdentity?(): TabletIdentity;
 };
 
 // Android only; elsewhere every call is a no-op
@@ -63,4 +71,6 @@ export const Kiosk = {
   /** The last error the app restarted after or showed its error page for, if any. */
   lastCrash: (): { at: number; message: string } | null => native?.lastCrash?.() ?? null,
   recordCrash: (message: string): void => native?.recordCrash?.(message),
+
+  identity: (): TabletIdentity | null => native?.tabletIdentity?.() ?? null,
 };

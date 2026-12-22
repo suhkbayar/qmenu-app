@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Platform } from 'react-native';
 import { useMutation } from '@apollo/client';
 import * as Battery from 'expo-battery';
+import { Kiosk } from '@/modules/kiosk';
 import { UPDATE_BATTERY } from '@/src/graphql/mutations/table';
 import { CURRENT_TOKEN } from '@/src/graphql/mutations/token';
 import { getDeviceId, getPayload, setSession } from '@/src/providers/auth';
@@ -42,7 +43,13 @@ export const useBatteryReport = (tableId?: string, tableCode?: string, onRevoked
       const charging =
         state?.batteryState === Battery.BatteryState.CHARGING || state?.batteryState === Battery.BatteryState.FULL;
       await sendBattery({
-        variables: { id: tableId, battery: percent, charging, appVersion: `${appVersion()} ${describeUpdate()}` },
+        variables: {
+          id: tableId,
+          battery: percent,
+          charging,
+          appVersion: `${appVersion()} ${describeUpdate()}`,
+          hardware: Kiosk.identity(),
+        },
       });
     };
 

@@ -70,6 +70,10 @@ class KioskModule : Module() {
         Function("recordCrash") { message: String ->
             AppRestarter.recordCrash(context, message)
         }
+
+        Function("tabletIdentity") {
+            TabletIdentity.read(context)
+        }
     }
 
     // Open the stock launcher so staff can reach Settings, Calculator, etc.

@@ -71,6 +71,7 @@ internal object DeviceOwner {
         // Debug builds keep adb, so development tablets can still be reinstalled
         if (!isDebugBuild(context)) dpm.addUserRestriction(admin, UserManager.DISALLOW_DEBUGGING_FEATURES)
         setResetProtection(dpm, admin)
+        runCatching { dpm.setOrganizationName(admin, "QMenu") }
     }
 
     /**
@@ -137,6 +138,8 @@ internal object DeviceOwner {
     fun reboot(context: Context) {
         dpm(context).reboot(admin(context))
     }
+
+    fun wifiMac(context: Context): String? = dpm(context).getWifiMacAddress(admin(context))
 
     fun launchApp(context: Context) {
         context.startActivity(
